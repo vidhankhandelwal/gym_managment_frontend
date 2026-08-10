@@ -121,7 +121,148 @@ export const updateGym = async (gymId: string, data: UpdateGymPayload): Promise<
   return response.data.gym ?? response.data;
 };
 
-9// ── Shared FormData builder ───────────────────────────────────────────────────
+// ── Trainer API ───────────────────────────────────────────────────────────────
+
+export interface TrainerUserPopulated {
+  _id: string;
+  email: string;
+  full_name: string;
+  mobile_no?: string;
+  profile_image?: string | null;
+  status?: string;
+  last_login?: string | null;
+}
+
+export interface TrainerResponse {
+  _id: string;
+  user_id: TrainerUserPopulated;
+  gym_id: string;
+  employee_id?: string;
+  joining_date?: string;
+  specialization?: string[];
+  qualification?: string;
+  certifications?: { name: string; image?: string }[];
+  experience_years?: number;
+  salary?: number;
+  shift?: string;
+  working_days?: string[];
+  assigned_members?: string[];
+  max_members?: number;
+  rating?: number;
+  total_clients?: number;
+  address?: string;
+  emergency_contact_name?: string;
+  emergency_contact_number?: string;
+  aadhar_number?: string;
+  notes?: string;
+  profile_image?: string | null;
+  aadhar_front_image?: string;
+  aadhar_back_image?: string;
+  certificate_images?: string[];
+  status?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export const fetchTrainersByGym = async (gymId: string): Promise<TrainerResponse[]> => {
+  const response = await apiClient.get(`/gym/${gymId}/trainers`);
+  return response.data.trainers ?? response.data;
+};
+
+// Set / reset trainer password — both use POST /gym/trainers/:id/set-password
+export const setTrainerPassword = async (trainerId: string, password: string): Promise<void> => {
+  await apiClient.post(`/gym/trainers/${trainerId}/set-password`, { password });
+};
+
+export const resetTrainerPassword = async (trainerId: string, password: string): Promise<void> => {
+  await apiClient.post(`/gym/trainers/${trainerId}/set-password`, { password });
+};
+
+export interface TrainerCertification {
+  name: string;
+  image?: File | null; // certificate image file (index-mapped)
+}
+
+export interface AddTrainerPayload {
+  email: string;
+  full_name: string;
+  mobile_no: string;
+  password: string;
+  employee_id?: string;
+  joining_date?: string;
+  specialization?: string[];
+  qualification?: string;
+  certifications?: TrainerCertification[];
+  experience_years?: number;
+  salary?: number;
+  shift?: string;
+  working_days?: string[];
+  max_members?: number;
+  address?: string;
+  emergency_contact_name?: string;
+  emergency_contact_number?: string;
+  aadhar_number?: string;
+  notes?: string;
+  // file fields
+  profile_image?: File | null;
+  aadhar_front_image?: File | null;
+  aadhar_back_image?: File | null;
+}
+
+export const sendTrainerOtp = async (email: string): Promise<void> => {
+  await apiClient.post("/gym/trainers/send-otp", { email });
+};
+
+export const verifyTrainerOtp = async (email: string, otp: string): Promise<void> => {
+  await apiClient.post("/gym/trainers/verify-otp", { email, otp });
+};
+
+export const addTrainer = async (data: AddTrainerPayload): Promise<void> => {
+  const form = new FormData();
+
+  // required scalar fields
+  form.append("email", data.email);
+  form.append("full_name", data.full_name);
+  form.append("mobile_no", data.mobile_no);
+  form.append("password", data.password);
+
+  // optional scalar fields
+  if (data.employee_id) form.append("employee_id", data.employee_id);
+  if (data.joining_date) form.append("joining_date", data.joining_date);
+  if (data.qualification) form.append("qualification", data.qualification);
+  if (data.experience_years != null) form.append("experience_years", String(data.experience_years));
+  if (data.salary != null) form.append("salary", String(data.salary));
+  if (data.shift) form.append("shift", data.shift);
+  if (data.max_members != null) form.append("max_members", String(data.max_members));
+  if (data.address) form.append("address", data.address);
+  if (data.emergency_contact_name) form.append("emergency_contact_name", data.emergency_contact_name);
+  if (data.emergency_contact_number) form.append("emergency_contact_number", data.emergency_contact_number);
+  if (data.aadhar_number) form.append("aadhar_number", data.aadhar_number);
+  if (data.notes) form.append("notes", data.notes);
+
+  // JSON-stringified arrays
+  if (data.specialization?.length) form.append("specialization", JSON.stringify(data.specialization));
+  if (data.working_days?.length) form.append("working_days", JSON.stringify(data.working_days));
+  if (data.certifications?.length) {
+    form.append("certifications", JSON.stringify(data.certifications.map((c) => ({ name: c.name }))));
+  }
+
+  // file fields
+  if (data.profile_image instanceof File) form.append("profile_image", data.profile_image);
+  if (data.aadhar_front_image instanceof File) form.append("aadhar_front_image", data.aadhar_front_image);
+  if (data.aadhar_back_image instanceof File) form.append("aadhar_back_image", data.aadhar_back_image);
+
+  // certificate_images — index maps to certifications[index]
+  data.certifications?.forEach((cert) => {
+    if (cert.image instanceof File) form.append("certificate_images", cert.image);
+  });
+
+  await apiClient.post("/gym/trainers", form, {
+    headers: { "Content-Type": "multipart/form-data" },
+  });
+};
+
+// ── Shared FormData builder
 function buildGymFormData(data: Partial<CreateGymPayload>): FormData {
   const form = new FormData();
 

@@ -9,7 +9,7 @@ import {
   UserCircle,
   CalendarDays,
   CreditCard,
-  PlusCircle,
+  UserCheck,
 } from "lucide-react";
 
 export type NavItem = {
@@ -28,16 +28,17 @@ export const memberNav: NavItem[] = [
 ];
 
 export const gymOwnerNav: NavItem[] = [
-  { label: "Dashboard",   href: "/dashboard/gym-owner",              icon: LayoutDashboard },
-  { label: "My Profile",  href: "/dashboard/gym-owner/profile",      icon: UserCircle },
-  { label: "My Gym",      href: "/dashboard/gym-owner/gym",          icon: Dumbbell },
-  { label: "Members",     href: "/dashboard/gym-owner/members",      icon: Users },
-  { label: "Plans",       href: "/dashboard/gym-owner/plans",        icon: CreditCard },
-  { label: "Schedule",    href: "/dashboard/gym-owner/schedule",     icon: CalendarDays },
-  { label: "Analytics",   href: "/dashboard/gym-owner/analytics",   icon: BarChart2 },
-  { label: "Reports",     href: "/dashboard/gym-owner/reports",      icon: FileText },
-  { label: "Equipment",   href: "/dashboard/gym-owner/equipment",   icon: Dumbbell },
-  { label: "Settings",    href: "/dashboard/gym-owner/settings",     icon: Settings },
+  { label: "Dashboard",  href: "/dashboard/gym-owner",             icon: LayoutDashboard },
+  { label: "My Profile", href: "/dashboard/gym-owner/profile",     icon: UserCircle },
+  { label: "My Gym",     href: "/dashboard/gym-owner/gym",         icon: Dumbbell },
+  { label: "Trainers",   href: "/dashboard/gym-owner/trainers",    icon: UserCheck },
+  { label: "Members",    href: "/dashboard/gym-owner/members",     icon: Users },
+  { label: "Plans",      href: "/dashboard/gym-owner/plans",       icon: CreditCard },
+  { label: "Schedule",   href: "/dashboard/gym-owner/schedule",    icon: CalendarDays },
+  { label: "Analytics",  href: "/dashboard/gym-owner/analytics",   icon: BarChart2 },
+  { label: "Reports",    href: "/dashboard/gym-owner/reports",     icon: FileText },
+  { label: "Equipment",  href: "/dashboard/gym-owner/equipment",   icon: Dumbbell },
+  { label: "Settings",   href: "/dashboard/gym-owner/settings",    icon: Settings },
 ];
 
 
